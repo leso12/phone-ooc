@@ -3654,6 +3654,22 @@ function phReadCounts(res){const a=[];if(bankLoaded&&!demo&&window.__lastParse&&
 function kkGroupAv(c){const ppl=[...new Set(c.messages.map(m=>m.from).filter(f=>f&&f!=='나'&&!phIsMeName(f)))].slice(0,4);
  if(!ppl.length)return `<span class="ph-av"><span class="av-l"></span>${KK_SIL}</span>`;
  return `<span class="kk-grp n${ppl.length}">${ppl.map(n=>phAvatar(n)).join('')}</span>`}
+
+/* v78: 첫 줄 시간이 '35 |'처럼 분만 남은 경우 다음 줄 날짜·시로 채우기, 줄 앞뒤 * 정리 */
+function phFixStubTime(t){
+ const L=t.split('\n');
+ for(let i=0;i<L.length;i++){
+  let l=L[i];
+  if(/[|｜]/.test(l)){const t2=l.replace(/^\s*\*+(?=\S)/,'').replace(/(\S)\*+\s*$/,'$1');if(t2!==l&&!/\*\*/.test(l))l=L[i]=t2}
+  const m=l.match(/^\s*(\d{1,2})\s*[|｜]\s*(.*)$/);if(!m||+m[1]>59)continue;
+  let nx='';for(let j=i+1;j<L.length&&j<i+6;j++){if(/^\s*\[/.test(L[j]))break;const k=L[j].match(/^\s*((?:\d{4}[-./]\d{1,2}[-./]\d{1,2}|\d{1,2}[-/]\d{1,2})\s*(?:[(（][^)）]{1,4}[)）])?\s*)(\d{1,2}):(\d{2})/);if(k){nx=k;break}}
+  if(!nx)continue;
+  let h=+nx[2];const mi=+m[1];if(mi>+nx[3])h=Math.max(0,h-1);
+  L[i]=`${nx[1].trim()} ${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')} | ${m[2]}`;
+ }
+ return L.join('\n');
+}
+{const _n=phNormalize;phNormalize=function(text){return _n(phFixStubTime(String(text||'').replace(/\r\n?/g,'\n')))}}
 /* ---------- OOC 탭 ---------- */
 const OOCS_FULL=OOCS.slice(),OOCS_SIMPLE=[OOCS_FULL[0],{label:'② 연락처·통화·일정',file:'폰기본',text:OOC_SIMPLE[0]},{label:'③ 카톡·메모·검색',file:'카톡_간단',text:OOC_SIMPLE[1]}];
 const OOC_PC_SPLIT=["[OOC · NPC의 휴대폰 ③-1 카톡 (PC) 앞]\n\n잠시 이전 대화를 중단한다.\n기존 장면과 별개인 특별 에피소드를 작성한다.\n\nNPC의 휴대폰에 있는 카톡 중 PC와의 대화방 앞부분을 작성하라. 기간은 {기간앞}이다.\n세계관과 상관없이 NPC는 휴대폰을 쓴다고 가정한다. NPC의 프로필, 성격, 말투, 경제력, 직업, 인간관계, PC와의 관계, 이전 대화, 장기 기억, 로어북을 참고한다.\n\n- PC와의 대화: 최대 ⟦40⟧개. NPC의 성격과 두 사람의 관계에 맞게 쓴다. PC의 말투는 지금까지 대화에서 PC가 쓴 말투를 따른다.\n- 실제 카톡처럼 짧게 끊어 보낸다. 사진과 이모티콘은 (사진: 설명), (이모티콘: 설명)처럼 쓴다.\n- NPC가 아직 안 읽은 메시지는 끝에 [안읽음]을 붙인다.\n- {저장명}\n- 매일 같은 흐름(아침 인사, 밤 인사)만 반복하지 않는다. 사소한 일상, 장난, 기다림, 서운함, 화해, 보고 싶은 마음 등 감정의 높낮이가 보이게 한다.\n- 이전 대화와 기억에 실제로 있는 일을 먼저 활용한다. 확인되지 않은 큰 사건(이별, 배신, 사고, 관계 변화)은 새로 만들지 않는다. 사소한 일상은 자유롭게 채운다.\n- 비슷한 내용과 표현을 반복하지 않는다.\n- 중간에 생략하거나 요약하지 않고 끝까지 출력한다.\n\n전체적으로 NPC의 휴대폰을 몰래 들여다보는 느낌이 나게 쓴다.\n\n아래 형식 그대로 출력한다.\n[카톡: 저장명]\n{예시} 14:20 | 보낸 사람 | 내용\n보낸 사람은 NPC면 '나', 상대면 저장명으로 쓴다.","[OOC · NPC의 휴대폰 ③-2 카톡 (PC) 뒤]\n\n잠시 이전 대화를 중단한다.\n기존 장면과 별개인 특별 에피소드를 작성한다.\n\nNPC의 휴대폰에 있는 카톡 중 PC와의 대화방 뒷부분과 나와의 채팅을 작성하라. 기간은 {기간뒤}이다.\n세계관과 상관없이 NPC는 휴대폰을 쓴다고 가정한다. NPC의 프로필, 성격, 말투, 경제력, 직업, 인간관계, PC와의 관계, 이전 대화, 장기 기억, 로어북을 참고한다.\n\n- PC와의 대화: 최대 ⟦40⟧개. 직전에 작성한 ③-1 대화에서 이어지게 쓴다. NPC의 성격과 두 사람의 관계에 맞게 쓴다. PC의 말투는 지금까지 대화에서 PC가 쓴 말투를 따른다.\n⟪- 나와의 채팅: 일주일 전체 기간에서 최대 ⟦20⟧개. NPC의 성격에 따라 없어도 된다.\n⟫- 실제 카톡처럼 짧게 끊어 보낸다. 사진과 이모티콘은 (사진: 설명), (이모티콘: 설명)처럼 쓴다.\n- NPC가 아직 안 읽은 메시지는 끝에 [안읽음]을 붙인다.\n- {저장명}\n- 매일 같은 흐름(아침 인사, 밤 인사)만 반복하지 않는다. 사소한 일상, 장난, 기다림, 서운함, 화해, 보고 싶은 마음 등 감정의 높낮이가 보이게 한다.\n- 이전 대화와 기억에 실제로 있는 일을 먼저 활용한다. 확인되지 않은 큰 사건(이별, 배신, 사고, 관계 변화)은 새로 만들지 않는다. 사소한 일상은 자유롭게 채운다.\n- 비슷한 내용과 표현을 반복하지 않는다.\n- 중간에 생략하거나 요약하지 않고 끝까지 출력한다.\n\n전체적으로 NPC의 휴대폰을 몰래 들여다보는 느낌이 나게 쓴다.\n\n아래 형식 그대로 출력한다.\n[카톡: 저장명]\n{예시} 14:20 | 보낸 사람 | 내용\n⟪[나와의 채팅]\n{예시} 14:20 | 내용\n⟫보낸 사람은 NPC면 '나', 상대면 저장명으로 쓴다."];
